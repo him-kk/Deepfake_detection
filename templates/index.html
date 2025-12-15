@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<base target="_blank">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>DeepGuard AI</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#technology" class="nav-link">Technology</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+            <div class="nav-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="gradient-text">AI-Powered</span><br>
+                    Deepfake Detection
+                </h1>
+                <p class="hero-description">
+                    Advanced machine learning algorithms to identify manipulated media and protect against digital misinformation. 
+                    Upload your images or videos to analyze authenticity with cutting-edge CNN technology.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-number">95%+</span>
+                        <span class="stat-label">Accuracy Rate</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">Real-time</span>
+                        <span class="stat-label">Processing</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">Multi-format</span>
+                        <span class="stat-label">Support</span>
+                    </div>
+                </div>
+                <button class="cta-button" onclick="scrollToUpload()">
+                    <i class="fas fa-upload"></i>
+                    Start Detection
+                </button>
+            </div>
+            <div class="hero-visual">
+                <div class="detection-demo">
+                    <div class="demo-screen">
+                        <div class="demo-header">
+                            <div class="demo-dots">
+                                <span class="dot red"></span>
+                                <span class="dot yellow"></span>
+                                <span class="dot green"></span>
+                            </div>
+                            <span class="demo-title">Deepfake Analysis</span>
+                        </div>
+                        <div class="demo-content">
+                            <div class="scan-line"></div>
+                            <div class="demo-image">
+                                <div class="face-outline"></div>
+                                <div class="scan-points">
+                                    <div class="scan-point" style="--delay: 0s"></div>
+                                    <div class="scan-point" style="--delay: 0.5s"></div>
+                                    <div class="scan-point" style="--delay: 1s"></div>
+                                    <div class="scan-point" style="--delay: 1.5s"></div>
+                                </div>
+                            </div>
+                            <div class="analysis-result">
+                                <div class="result-item">
+                                    <span>Facial Patterns</span>
+                                    <span class="status analyzing">Analyzing...</span>
+                                </div>
+                                <div class="result-item">
+                                    <span>Lighting Consistency</span>
+                                    <span class="status pass">✓ Normal</span>
+                                </div>
+                                <div class="result-item">
+                                    <span>Edge Artifacts</span>
+                                    <span class="status warning">⚠ Detected</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload" class="upload-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Analyze Media</h2>
+                <p class="section-description">
+                    Upload images or videos to detect potential deepfakes using our advanced AI algorithms
+                </p>
+            </div>
+
+            <div class="upload-container">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-content">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <h3 class="upload-title">Drop files here or click to upload</h3>
+                        <p class="upload-subtitle">
+                            Supports JPG, PNG, GIF, MP4, AVI, MOV (Max 16MB)
+                        </p>
+                        <input type="file" id="fileInput" class="file-input" 
+                               accept="image/*,video/*" multiple>
+                        <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                            Choose Files
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Preview -->
+                <div class="file-preview" id="filePreview" style="display: none;">
+                    <h3 class="preview-title">Selected Files</h3>
+                    <div class="preview-grid" id="previewGrid"></div>
+                    <div class="preview-actions">
+                        <button class="analyze-button" id="analyzeBtn" onclick="analyzeFiles()">
+                            <i class="fas fa-search"></i>
+                            Analyze Files
+                        </button>
+                        <button class="clear-button" onclick="clearFiles()">
+                            <i class="fas fa-trash"></i>
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analysis Results -->
+                <div class="results-container" id="resultsContainer" style="display: none;">
+                    <h3 class="results-title">Analysis Results</h3>
+                    <div class="results-grid" id="resultsGrid"></div>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                    <div class="loading-content">
+                        <div class="loading-spinner"></div>
+                        <h3 class="loading-title">Analyzing Media...</h3>
+                        <p class="loading-subtitle">Our AI is examining your files for deepfake indicators</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="loading-steps">
+                            <div class="step active" id="step1">
+                                <i class="fas fa-eye"></i>
+                                <span>Visual Analysis</span>
+                            </div>
+                            <div class="step" id="step2">
+                                <i class="fas fa-brain"></i>
+                                <span>Pattern Recognition</span>
+                            </div>
+                            <div class="step" id="step3">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Final Verification</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section id="technology" class="technology-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-description">
+                    Our system uses advanced machine learning techniques to detect deepfake manipulation
+                </p>
+            </div>
+
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h3 class="tech-title">CNN Architecture</h3>
+                    <p class="tech-description">
+                        Deep convolutional neural networks trained on extensive datasets of real and fake images to identify subtle manipulation patterns.
+                    </p>
+                    <div class="tech-features">
+                        <span class="feature">Multi-layer Analysis</span>
+                        <span class="feature">Feature Extraction</span>
+                        <span class="feature">Pattern Recognition</span>
+                    </div>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                    <h3 class="tech-title">Artifact Detection</h3>
+                    <p class="tech-description">
+                        Identifies telltale signs of manipulation including lighting inconsistencies, edge artifacts, and facial pattern irregularities.
+                    </p>
+                    <div class="tech-features">
+                        <span class="feature">Edge Analysis</span>
+                        <span class="feature">Lighting Consistency</span>
+                        <span class="feature">Texture Patterns</span>
+                    </div>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="tech-title">AI Reasoning</h3>
+                    <p class="tech-description">
+                        Advanced algorithms that learn from millions of examples to distinguish between authentic and synthetic media content.
+                    </p>
+                    <div class="tech-features">
+                        <span class="feature">Transfer Learning</span>
+                        <span class="feature">Continuous Learning</span>
+                        <span class="feature">High Accuracy</span>
+                    </div>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="tech-title">Security Focus</h3>
+                    <p class="tech-description">
+                        Built with cybersecurity principles to help protect against misinformation and maintain digital content integrity.
+                    </p>
+                    <div class="tech-features">
+                        <span class="feature">Misinformation Defense</span>
+                        <span class="feature">Content Verification</span>
+                        <span class="feature">Trust Building</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2 class="section-title">About Deepfake Detection</h2>
+                    <p class="about-description">
+                        Deepfakes represent a significant challenge in digital media, where AI-generated content can be used to spread misinformation, commit fraud, or manipulate public opinion. Our detection system uses state-of-the-art machine learning to identify these manipulations and help maintain the integrity of digital content.
+                    </p>
+                    
+                    <div class="about-features">
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>High Accuracy</h4>
+                                <p>Advanced CNN models trained on extensive datasets achieve over 95% detection accuracy</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <i class="fas fa-bolt"></i>
+                            <div>
+                                <h4>Real-time Processing</h4>
+                                <p>Fast analysis of images and videos with immediate results</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <i class="fas fa-users"></i>
+                            <div>
+                                <h4>User Friendly</h4>
+                                <p>Simple interface designed for both technical and non-technical users</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-visual">
+                    <div class="accuracy-chart">
+                        <h3>Detection Accuracy</h3>
+                        <div class="chart-container">
+                            <div class="accuracy-bar">
+                                <span class="bar-label">Real Images</span>
+                                <div class="bar" style="--accuracy: 96%">
+                                    <span class="bar-value">96%</span>
+                                </div>
+                            </div>
+                            <div class="accuracy-bar">
+                                <span class="bar-label">Deepfakes</span>
+                                <div class="bar" style="--accuracy: 94%">
+                                    <span class="bar-value">94%</span>
+                                </div>
+                            </div>
+                            <div class="accuracy-bar">
+                                <span class="bar-label">Overall</span>
+                                <div class="bar" style="--accuracy: 95%">
+                                    <span class="bar-value">95%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">DeepGuard AI</h3>
+                    <p class="footer-description">
+                        Advanced AI-powered deepfake detection to protect digital integrity and combat misinformation.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Technology</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Machine Learning</a></li>
+                        <li><a href="#">Computer Vision</a></li>
+                        <li><a href="#">Neural Networks</a></li>
+                        <li><a href="#">Security</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">API Reference</a></li>
+                        <li><a href="#">Research Papers</a></li>
+                        <li><a href="#">Case Studies</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 DeepGuard AI. All rights reserved. Built for digital integrity and cybersecurity.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
